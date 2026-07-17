@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LUME — Quiet Luxury, Everyday</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="brand">LU<b>M</b>E</a>
+    <div class="nav-links">
+      <a href="index.html" class="active">Home</a>
+      <a href="shop.html">Shop</a>
+      <a href="admin/index.html">Admin</a>
+      <a href="cart.html" class="cart-link">Cart <span class="cart-count">0</span></a>
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="container hero-inner">
+    <div>
+      <p class="eyebrow">The Autumn Collection</p>
+      <h1>Objects built<br/>to outlast<br/>the trend.</h1>
+      <p class="lede">Watches, leather goods and fragrance made from materials that age well — designed for people who buy once and keep it forever.</p>
+      <a href="shop.html" class="btn btn-primary">Explore the Collection</a>
+    </div>
+    <div class="hero-spotlight" id="heroFeatured"></div>
+  </div>
+</section>
+
+<section class="section container">
+  <div class="section-head">
+    <div>
+      <p class="eyebrow">Curated</p>
+      <h2>Bestsellers</h2>
+    </div>
+    <a href="shop.html" class="muted">View all →</a>
+  </div>
+  <div class="grid" id="bestsellerGrid"></div>
+</section>
+
+<section class="section container">
+  <div class="section-head">
+    <div>
+      <p class="eyebrow">Just In</p>
+      <h2>New Arrivals</h2>
+    </div>
+    <a href="shop.html" class="muted">View all →</a>
+  </div>
+  <div class="grid" id="newGrid"></div>
+</section>
+
+<footer class="footer container">
+  <div class="footer-inner">
+    <span>© 2026 LUME. All rights reserved.</span>
+    <span>Demo storefront — built with vanilla HTML/CSS/JS.</span>
+  </div>
+</footer>
+
+<script src="js/products.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/store.js"></script>
+<script src="js/animations.js"></script>
+<script>
+  const all = getAllProducts();
+  const best = all.filter(p=>p.badge==="Bestseller").slice(0,4);
+  const fresh = all.filter(p=>p.badge==="New").concat(all.slice(0,4)).slice(0,4);
+
+  renderProductGrid(document.getElementById("bestsellerGrid"), best.length?best:all.slice(0,4));
+  renderProductGrid(document.getElementById("newGrid"), fresh);
+
+  const featured = best[0] || all[0];
+  if(featured){
+    document.getElementById("heroFeatured").innerHTML = productMediaHTML(featured);
+  }
+</script>
+</body>
+</html>

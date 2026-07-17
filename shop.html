@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Shop — LUME</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="brand">LU<b>M</b>E</a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="shop.html" class="active">Shop</a>
+      <a href="admin/index.html">Admin</a>
+      <a href="cart.html" class="cart-link">Cart <span class="cart-count">0</span></a>
+    </div>
+  </div>
+</nav>
+
+<section class="section container">
+  <p class="eyebrow">Full Collection</p>
+  <h2 style="margin:6px 0 24px;">Shop All</h2>
+
+  <div class="filter-bar" id="filterBar"></div>
+  <div class="grid" id="shopGrid"></div>
+</section>
+
+<footer class="footer container">
+  <div class="footer-inner">
+    <span>© 2026 LUME. All rights reserved.</span>
+    <span>Demo storefront — built with vanilla HTML/CSS/JS.</span>
+  </div>
+</footer>
+
+<script src="js/products.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/store.js"></script>
+<script src="js/animations.js"></script>
+<script>
+  const all = getAllProducts();
+  const categories = ["All", ...new Set(all.map(p=>p.category))];
+  const filterBar = document.getElementById("filterBar");
+  const shopGrid = document.getElementById("shopGrid");
+
+  function paint(activeCat){
+    filterBar.innerHTML = categories.map(c=>
+      `<button class="chip ${c===activeCat?'active':''}" data-cat="${c}">${c}</button>`
+    ).join("");
+    filterBar.querySelectorAll(".chip").forEach(chip=>{
+      chip.addEventListener("click", ()=> paint(chip.getAttribute("data-cat")));
+    });
+    const list = activeCat==="All" ? all : all.filter(p=>p.category===activeCat);
+    renderProductGrid(shopGrid, list);
+  }
+  paint("All");
+</script>
+</body>
+</html>

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Admin — LUME</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css" />
+<link rel="stylesheet" href="../css/admin.css" />
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="../index.html" class="brand">LU<b>M</b>E <span class="muted" style="font-size:13px; font-family:'Inter'">/ Admin</span></a>
+    <div class="nav-links">
+      <a href="../index.html">View Store</a>
+      <a href="#" id="logoutLink" style="display:none;">Log Out</a>
+    </div>
+  </div>
+</nav>
+
+<!-- Login gate -->
+<div class="container gate" id="gate">
+  <p class="eyebrow">Restricted Area</p>
+  <h2 style="margin:6px 0 20px;">Admin Login</h2>
+  <form id="loginForm">
+    <input type="password" id="pwInput" placeholder="Admin password" required>
+    <button class="btn btn-primary" style="width:100%;" type="submit">Enter</button>
+  </form>
+  <p class="muted" style="font-size:12px; margin-top:14px;">
+    Demo password: <b style="color:var(--gold)">lume-admin</b><br/>
+    (client-side demo gate only — see js/admin.js for a note on real security)
+  </p>
+</div>
+
+<!-- Admin dashboard -->
+<div class="admin-shell" id="dashboard" style="display:none;">
+  <aside class="admin-side">
+    <h3>Overview</h3>
+    <div class="admin-stat"><span>Total Products</span><b id="statCount">0</b></div>
+    <div class="admin-stat"><span>Low Stock (&lt;5)</span><b id="statLow">0</b></div>
+    <div class="admin-stat"><span>Categories</span><b id="statCats">0</b></div>
+    <button class="btn btn-outline btn-sm" id="resetDataBtn" style="margin-top:20px;">Reset Demo Data</button>
+  </aside>
+
+  <main class="admin-main">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Catalog</p>
+        <h2 style="margin:4px 0 0;">Manage Products</h2>
+      </div>
+      <button class="btn btn-primary" id="newProductBtn">+ Add Product</button>
+    </div>
+
+    <table class="admin-table">
+      <thead>
+        <tr><th></th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Badge</th><th></th></tr>
+      </thead>
+      <tbody id="productTableBody"></tbody>
+    </table>
+  </main>
+</div>
+
+<!-- Add/Edit modal (simple inline panel) -->
+<div class="container" id="formWrap" style="display:none; max-width:640px; padding-bottom:60px;">
+  <div class="admin-panel">
+    <h3 id="formTitle" class="font-display" style="margin-top:0;">Add Product</h3>
+    <form id="productForm">
+      <input type="hidden" id="pId">
+      <div class="form-grid">
+        <div class="full"><label>Product Name</label><input required id="pName"></div>
+        <div><label>Price (Rs)</label><input required type="number" id="pPrice" min="0"></div>
+        <div><label>Category</label><input required id="pCategory" placeholder="e.g. Watches"></div>
+        <div><label>Stock</label><input required type="number" id="pStock" min="0"></div>
+        <div><label>Rating (1-5)</label><input required type="number" step="0.1" min="1" max="5" id="pRating"></div>
+        <div class="full"><label>Badge (optional)</label>
+          <select id="pBadge">
+            <option value="">None</option>
+            <option value="New">New</option>
+            <option value="Sale">Sale</option>
+            <option value="Bestseller">Bestseller</option>
+          </select>
+        </div>
+        <div class="full"><label>Image URL (optional — leave blank for auto placeholder)</label><input id="pImage" placeholder="https://..."></div>
+        <div class="full"><label>Description</label><textarea id="pDesc" rows="3"></textarea></div>
+      </div>
+      <div style="display:flex; gap:12px;">
+        <button class="btn btn-primary" type="submit">Save Product</button>
+        <button class="btn btn-outline" type="button" id="cancelFormBtn">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="../js/products.js"></script>
+<script src="../js/cart.js"></script>
+<script src="../js/store.js"></script>
+<script src="../js/admin.js"></script>
+<script>
+  const gate = document.getElementById("gate");
+  const dashboard = document.getElementById("dashboard");
+  const formWrap = document.getElementById("formWrap");
+  const logoutLink = document.getElementById("logoutLink");
+
+  function showDashboard(){
+    gate.style.display = "none";
+    dashboard.style.display = "grid";
+    logoutLink.style.display = "inline";
+    renderTable();
+  }
+  function showGate(){
+    gate.style.display = "block";
+    dashboard.style.display = "none";
+    formWrap.style.display = "none";
+    logoutLink.style.display = "none";
+  }
+
+  if(isAdminLoggedIn()) showDashboard(); else showGate();
+
+  document.getElementById("loginForm").addEventListener("submit", (e)=>{
+    e.preventDefault();
+    const pw = document.getElementById("pwInput").value;
+    if(adminLogin(pw)){ showDashboard(); }
+    else{ showToast("Incorrect password"); }
+  });
+  logoutLink.addEventListener("click", (e)=>{ e.preventDefault(); adminLogout(); showGate(); });
+
+  function renderTable(){
+    const all = getAllProducts();
+    document.getElementById("statCount").textContent = all.length;
+    document.getElementById("statLow").textContent = all.filter(p=>p.stock<5).length;
+    document.getElementById("statCats").textContent = new Set(all.map(p=>p.category)).size;
+
+    document.getElementById("productTableBody").innerHTML = all.map(p=>`
+      <tr>
+        <td><div class="thumb-sm">${productMediaHTML(p)}</div></td>
+        <td>${p.name}</td>
+        <td class="muted">${p.category}</td>
+        <td>${formatPrice(p.price)}</td>
+        <td class="${p.stock<5?'stock-low':''}">${p.stock}</td>
+        <td>${p.badge||"—"}</td>
+        <td>
+          <div class="row-actions">
+            <button class="act-edit" data-id="${p.id}">Edit</button>
+            <button class="act-delete" data-id="${p.id}">Delete</button>
+          </div>
+        </td>
+      </tr>
+    `).join("");
+
+    document.querySelectorAll(".act-edit").forEach(btn=>{
+      btn.addEventListener("click", ()=> openForm(getProductById(btn.getAttribute("data-id"))));
+    });
+    document.querySelectorAll(".act-delete").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        if(confirm("Delete this product?")){
+          deleteAdminProduct(btn.getAttribute("data-id"));
+          renderTable();
+          showToast("Product deleted");
+        }
+      });
+    });
+  }
+
+  function openForm(product){
+    formWrap.style.display = "block";
+    document.getElementById("formTitle").textContent = product ? "Edit Product" : "Add Product";
+    document.getElementById("pId").value = product ? product.id : "";
+    document.getElementById("pName").value = product ? product.name : "";
+    document.getElementById("pPrice").value = product ? product.price : "";
+    document.getElementById("pCategory").value = product ? product.category : "";
+    document.getElementById("pStock").value = product ? product.stock : "";
+    document.getElementById("pRating").value = product ? product.rating : "4.5";
+    document.getElementById("pBadge").value = product ? (product.badge||"") : "";
+    document.getElementById("pImage").value = product ? (product.image||"") : "";
+    document.getElementById("pDesc").value = product ? product.description : "";
+    formWrap.scrollIntoView({behavior:"smooth"});
+  }
+
+  document.getElementById("newProductBtn").addEventListener("click", ()=> openForm(null));
+  document.getElementById("cancelFormBtn").addEventListener("click", ()=>{ formWrap.style.display="none"; });
+
+  document.getElementById("productForm").addEventListener("submit", (e)=>{
+    e.preventDefault();
+    const idVal = document.getElementById("pId").value;
+    const product = {
+      id: idVal ? Number(idVal) : nextProductId(),
+      name: document.getElementById("pName").value.trim(),
+      price: Number(document.getElementById("pPrice").value),
+      category: document.getElementById("pCategory").value.trim(),
+      stock: Number(document.getElementById("pStock").value),
+      rating: Number(document.getElementById("pRating").value),
+      badge: document.getElementById("pBadge").value,
+      image: document.getElementById("pImage").value.trim(),
+      description: document.getElementById("pDesc").value.trim(),
+    };
+    saveAdminProduct(product);
+    formWrap.style.display = "none";
+    renderTable();
+    showToast(idVal ? "Product updated" : "Product added");
+  });
+
+  document.getElementById("resetDataBtn").addEventListener("click", ()=>{
+    if(confirm("This clears all admin-added/edited products and restores the original catalog. Continue?")){
+      resetAllAdminData();
+      renderTable();
+      showToast("Reset to default catalog");
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Checkout — LUME</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="brand">LU<b>M</b>E</a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="shop.html">Shop</a>
+      <a href="admin/index.html">Admin</a>
+      <a href="cart.html" class="cart-link">Cart <span class="cart-count">0</span></a>
+    </div>
+  </div>
+</nav>
+
+<section class="section container" id="checkoutRoot" style="max-width:640px;">
+  <!-- filled by script -->
+</section>
+
+<footer class="footer container">
+  <div class="footer-inner">
+    <span>© 2026 LUME. All rights reserved.</span>
+    <span>Demo storefront — built with vanilla HTML/CSS/JS.</span>
+  </div>
+</footer>
+
+<script src="js/products.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/store.js"></script>
+<script src="js/animations.js"></script>
+<script>
+  const root = document.getElementById("checkoutRoot");
+
+  function renderForm(){
+    const subtotal = cartSubtotal();
+    if(subtotal===0){
+      root.innerHTML = `<div class="empty-state"><h2>Nothing to check out</h2><p>Your cart is empty.</p><a href="shop.html" class="btn btn-primary" style="margin-top:16px;">Go to Shop</a></div>`;
+      return;
+    }
+    root.innerHTML = `
+      <p class="eyebrow">Almost there</p>
+      <h2 style="margin:6px 0 22px;">Checkout</h2>
+      <form id="checkoutForm">
+        <div class="form-grid">
+          <div class="full"><label>Full Name</label><input required name="name" placeholder="Your name"></div>
+          <div><label>Email</label><input required type="email" name="email" placeholder="you@example.com"></div>
+          <div><label>Phone</label><input required name="phone" placeholder="03xx-xxxxxxx"></div>
+          <div class="full"><label>Shipping Address</label><textarea required name="address" rows="2" placeholder="House, street, city"></textarea></div>
+          <div><label>City</label><input required name="city" placeholder="City"></div>
+          <div><label>Postal Code</label><input required name="postal" placeholder="Postal code"></div>
+          <div class="full"><label>Payment Method</label>
+            <select name="payment">
+              <option>Cash on Delivery</option>
+              <option>Card (demo only)</option>
+            </select>
+          </div>
+        </div>
+        <div class="summary-row total" style="margin-bottom:20px;"><span>Order Total</span><span>${formatPrice(subtotal)}</span></div>
+        <button class="btn btn-primary" style="width:100%;" type="submit">Place Order</button>
+        <p class="muted" style="font-size:12px; text-align:center; margin-top:12px;">
+          This is a demo checkout — no real payment is processed.
+        </p>
+      </form>
+    `;
+    document.getElementById("checkoutForm").addEventListener("submit", (e)=>{
+      e.preventDefault();
+      const orderId = "LUME-" + Math.floor(100000+Math.random()*900000);
+      clearCart();
+      root.innerHTML = `
+        <div class="order-success reveal revealed">
+          <div class="tick">✓</div>
+          <h2>Order Placed</h2>
+          <p class="muted">Order <b style="color:var(--gold)">${orderId}</b> has been confirmed.<br/>You'll receive a confirmation on your email shortly.</p>
+          <a href="index.html" class="btn btn-primary" style="margin-top:20px;">Continue Shopping</a>
+        </div>
+      `;
+    });
+  }
+  renderForm();
+</script>
+</body>
+</html>
